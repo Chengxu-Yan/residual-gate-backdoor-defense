@@ -112,9 +112,9 @@ BackdoorBench is used as an external dependency and remains under its own licens
 ## Citation
 
 ```bibtex
-@article{residualgate2026,
+@article{yan2026residual,
   title   = {Residual-Gated Pruning and Fine-Tuning for Backdoor Defense},
-  author  = {Author, First and Author, Second},
+  author  = {Yan, Chengxu},
   journal = {Under review},
   year    = {2026}
 }
@@ -122,4 +122,5 @@ BackdoorBench is used as an external dependency and remains under its own licens
 
 ## Contact
 
+Chengxu Yan, Beijing Institute of Graphic Communication (e-mail: 1718195923@qq.com).
 Please open an issue for questions about reproduction.
