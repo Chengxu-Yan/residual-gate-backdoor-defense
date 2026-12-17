@@ -1,0 +1,352 @@
+diff --git a/analysis/visual_landscape.py b/analysis/visual_landscape.py
+index b1fdc3c..f5649f4 100755
+--- a/analysis/visual_landscape.py
++++ b/analysis/visual_landscape.py
+@@ -361,8 +361,8 @@ if rank == 0 and args.dir_gen == 'hessian':
+         print(f'Load model_1 and model_2 from {args.model_file1} and {args.model_file2}')
+         model_1_perb = generate_cls_model(args.model, args.num_classes)
+         model_2_perb = generate_cls_model(args.model, args.num_classes)
+-        model_1_perb.load_state_dict(torch.load(args.model_file1))
+-        model_2_perb.load_state_dict(torch.load(args.model_file2))
++        model_1_perb.load_state_dict(torch.load(args.model_file1, weights_only=False))
++        model_2_perb.load_state_dict(torch.load(args.model_file2, weights_only=False))
+     else:
+         # compute the top-2 eigenvector of hessian matrix as directions
+         from pyhessian import hessian # Hessian computation
+diff --git a/analysis/visual_utils.py b/analysis/visual_utils.py
+index d1c39ea..42380d4 100755
+--- a/analysis/visual_utils.py
++++ b/analysis/visual_utils.py
+@@ -368,7 +368,7 @@ def load_prototype_result(args, save_path_attack):
+     result_prototype = {}
+     result_prototype['model_name'] = args.model
+     result_prototype['num_classes'] = args.num_classes
+-    result_prototype['model'] = torch.load(save_path_attack + "/clean_model.pth")
++    result_prototype['model'] = torch.load(save_path_attack + "/clean_model.pth", weights_only=False)
+     result_prototype['data_path'] =  args.dataset_path + "/" + args.dataset
+     result_prototype['img_size'] = args.img_size = (args.input_height, args.input_width, args.input_channel)
+     
+diff --git a/attack/bpp.py b/attack/bpp.py
+index 48805b0..f222fb2 100644
+--- a/attack/bpp.py
++++ b/attack/bpp.py
+@@ -156,7 +156,7 @@ def np_4d_to_tensor(inputs, args):
+ 
+ @jit(float64[:](float64[:], int64, float64[:]), nopython=True)
+ def rnd1(x, decimals, out):
+-    return np.round_(x, decimals, out)
++    return np.round(x, decimals, out)
+ 
+ 
+ @jit(nopython=True)
+diff --git a/attack/poison_ink.py b/attack/poison_ink.py
+index a09ec1b..ad23207 100644
+--- a/attack/poison_ink.py
++++ b/attack/poison_ink.py
+@@ -461,7 +461,7 @@ class poison_ink(BadNet):
+         #     # print('==> Resuming from checkpoint..')
+         #     # assert os.path.isfile(args.resume), 'Error: no checkpoint directory found!'
+         #     # args.checkpoint = os.path.dirname(args.resume)
+-        #     # checkpoint = torch.load(args.resume)
++        #     # checkpoint = torch.load(args.resume, weights_only=False)
+         #     # best_acc = checkpoint['best_acc']
+         #     # start_epoch = checkpoint['epoch']
+         #     # model.load_state_dict(checkpoint['state_dict'])
+diff --git a/attack/trojannn.py b/attack/trojannn.py
+index bd03682..b91b879 100755
+--- a/attack/trojannn.py
++++ b/attack/trojannn.py
+@@ -121,13 +121,13 @@ def pgd_with_mask_to_selected_neuron(model: torch.nn.Module, images, selected_la
+ 
+ class TrojanTrigger(object):
+     def __init__(self, target_image):
+-        self.target_image = target_image.astype(np.float)
++        self.target_image = target_image.astype(np.float64)
+ 
+     def __call__(self, img, target=None, image_serial_id=None):
+         return self.add_trigger(img)
+ 
+     def add_trigger(self, img):
+-        return np.clip((self.target_image + img.astype(np.float)).astype("uint8"), 0, 255)
++        return np.clip((self.target_image + img.astype(np.float64)).astype("uint8"), 0, 255)
+ 
+ 
+ class TrojanNN(BadNet):
+@@ -179,7 +179,7 @@ class TrojanNN(BadNet):
+                 f"./resource/clean_model/{args.dataset}_{args.model}/clean_model.pth")
+         assert os.path.exists(args.pretrain_model_path), "pretrained path is not exist"
+ 
+-        partially_load_state_dict(self.net, torch.load(args.pretrain_model_path, map_location="cpu"))
++        partially_load_state_dict(self.net, torch.load(args.pretrain_model_path, map_location="cpu", weights_only=False))
+ 
+         self.device = torch.device(
+             (
+diff --git a/defense/d-st.py b/defense/d-st.py
+index 8bfdc6b..6476a01 100644
+--- a/defense/d-st.py
++++ b/defense/d-st.py
+@@ -890,7 +890,7 @@ class d_st(defense):
+             model = SupConResNet(encoder,dim_in=args.feature_dim)
+             
+             ck_path = os.path.join(args.save_path, 'sscl-last.pt')
+-            result = torch.load(ck_path)
++            result = torch.load(ck_path, weights_only=False)
+             model.load_state_dict(result['model'])
+             model_new = model.to(args.device)
+             return model_new
+diff --git a/defense/mcr.py b/defense/mcr.py
+index e63d18f..8b1b67b 100644
+--- a/defense/mcr.py
++++ b/defense/mcr.py
+@@ -653,7 +653,7 @@ class MCR(defense):
+             )
+         else:
+             # load from load_other_model_path
+-            ft_netC.load_state_dict(torch.load(args.load_other_model_path, map_location="cpu")['model'])
++            ft_netC.load_state_dict(torch.load(args.load_other_model_path, map_location="cpu", weights_only=False)['model'])
+             ft_netC.to(args.device)
+             logging.warning(f"Load alternative model from {args.load_other_model_path}!!!!")
+ 
+diff --git a/defense/nad.py b/defense/nad.py
+index 053b446..5ebb01b 100644
+--- a/defense/nad.py
++++ b/defense/nad.py
+@@ -808,7 +808,7 @@ class nad(defense):
+ 
+         ### train the teacher model
+         if args.teacher_model_loc is not None: 
+-            teacher_model = torch.load(args.teacher_model_loc)
++            teacher_model = torch.load(args.teacher_model_loc, weights_only=False)
+             teacher.load_state_dict(teacher_model['model'])
+         else :
+             self.set_trainer(teacher,'clean')
+diff --git a/resource/lowFrequency/universal_pert.py b/resource/lowFrequency/universal_pert.py
+index cf45440..cb999c1 100755
+--- a/resource/lowFrequency/universal_pert.py
++++ b/resource/lowFrequency/universal_pert.py
+@@ -167,7 +167,7 @@ def universal_perturbation(dataset,
+ 
+ 
+     #     if len(dif_count)>(dataset.shape[0]*0.05):
+-        #         counts = np.bincount(dif_count.astype(np.int))
++        #         counts = np.bincount(dif_count.astype(np.int64))
+         #         target = np.argmax(counts)
+         #     logging.info(dif_count)
+         #     logging.info('the dominant label is:', target)
+diff --git a/resource/poison_ink/utils/debone_transfer.py b/resource/poison_ink/utils/debone_transfer.py
+index 65a2fb3..ae2084f 100644
+--- a/resource/poison_ink/utils/debone_transfer.py
++++ b/resource/poison_ink/utils/debone_transfer.py
+@@ -20,13 +20,13 @@ class OverstretchTransorform(object):
+             if self.hflag:
+                 h, w = img.shape
+                 ah = int(self.ratio * h)
+-                newimg = np.zeros((h + ah, w), np.float)
++                newimg = np.zeros((h + ah, w), np.float64)
+                 newimg[ah//2:h+ah//2, :] = img[:,:]
+                 newimg = cv2.resize(newimg, (w, h))
+             else:
+                 h, w = img.shape
+                 aw = int(self.ratio * w)
+-                newimg = np.zeros((h, w+aw), np.float)
++                newimg = np.zeros((h, w+aw), np.float64)
+                 newimg[:, aw//2:w+aw//2] = img[:,:]
+                 newimg = cv2.resize(newimg, (w, h))
+         else:
+diff --git a/utils/aggregate_block/model_trainer_generate.py b/utils/aggregate_block/model_trainer_generate.py
+index 362f4cd..8982d00 100755
+--- a/utils/aggregate_block/model_trainer_generate.py
++++ b/utils/aggregate_block/model_trainer_generate.py
+@@ -69,7 +69,7 @@ def generate_cls_model(
+             net_from_cifar10 = PreActResNet18()  # num_classes = num_classes)
+             net_from_cifar10.load_state_dict(
+                 torch.load("../resource/trojannn/clean_preactresnet18.pt", map_location="cpu"
+-                           )['model_state_dict']
++                           , weights_only=False)['model_state_dict']
+             )
+             net = PreActResNet18(num_classes=num_classes)
+             partially_load_state_dict(net, net_from_cifar10.state_dict())
+diff --git a/utils/bd_img_transform/ftrojann.py b/utils/bd_img_transform/ftrojann.py
+index 07821e0..cabfa7d 100644
+--- a/utils/bd_img_transform/ftrojann.py
++++ b/utils/bd_img_transform/ftrojann.py
+@@ -6,14 +6,14 @@ import numpy as np
+ import cv2
+ 
+ def RGB2YUV(x_rgb):
+-    x_yuv = np.zeros(x_rgb.shape, dtype=np.float)
++    x_yuv = np.zeros(x_rgb.shape, dtype=np.float64)
+     for i in range(x_rgb.shape[0]):
+         img = cv2.cvtColor(x_rgb[i].astype(np.uint8), cv2.COLOR_RGB2YCrCb)
+         x_yuv[i] = img
+     return x_yuv
+ 
+ def YUV2RGB(x_yuv):
+-    x_rgb = np.zeros(x_yuv.shape, dtype=np.float)
++    x_rgb = np.zeros(x_yuv.shape, dtype=np.float64)
+     for i in range(x_yuv.shape[0]):
+         img = cv2.cvtColor(x_yuv[i].astype(np.uint8), cv2.COLOR_YCrCb2RGB)
+         x_rgb[i] = img
+@@ -22,27 +22,27 @@ def YUV2RGB(x_yuv):
+ 
+ def DCT(x_train, window_size):
+     # x_train: (idx, w, h, ch)
+-    x_dct = np.zeros((x_train.shape[0], x_train.shape[3], x_train.shape[1], x_train.shape[2]), dtype=np.float)
++    x_dct = np.zeros((x_train.shape[0], x_train.shape[3], x_train.shape[1], x_train.shape[2]), dtype=np.float64)
+     x_train = np.transpose(x_train, (0, 3, 1, 2))
+ 
+     for i in range(x_train.shape[0]):
+         for ch in range(x_train.shape[1]):
+             for w in range(0, x_train.shape[2], window_size):
+                 for h in range(0, x_train.shape[3], window_size):
+-                    sub_dct = cv2.dct(x_train[i][ch][w:w+window_size, h:h+window_size].astype(np.float))
++                    sub_dct = cv2.dct(x_train[i][ch][w:w+window_size, h:h+window_size].astype(np.float64))
+                     x_dct[i][ch][w:w+window_size, h:h+window_size] = sub_dct
+     return x_dct            # x_dct: (idx, ch, w, h)
+ 
+ 
+ def IDCT(x_train, window_size):
+     # x_train: (idx, ch, w, h)
+-    x_idct = np.zeros(x_train.shape, dtype=np.float)
++    x_idct = np.zeros(x_train.shape, dtype=np.float64)
+ 
+     for i in range(x_train.shape[0]):
+         for ch in range(0, x_train.shape[1]):
+             for w in range(0, x_train.shape[2], window_size):
+                 for h in range(0, x_train.shape[3], window_size):
+-                    sub_idct = cv2.idct(x_train[i][ch][w:w+window_size, h:h+window_size].astype(np.float))
++                    sub_idct = cv2.idct(x_train[i][ch][w:w+window_size, h:h+window_size].astype(np.float64))
+                     x_idct[i][ch][w:w+window_size, h:h+window_size] = sub_idct
+     x_idct = np.transpose(x_idct, (0, 2, 3, 1))
+     return x_idct
+diff --git a/utils/bd_img_transform/patch.py b/utils/bd_img_transform/patch.py
+index 685fe5c..d0c83f7 100755
+--- a/utils/bd_img_transform/patch.py
++++ b/utils/bd_img_transform/patch.py
+@@ -53,13 +53,13 @@ class SimpleAdditiveTrigger(object):
+     def __init__(self,
+                  trigger_array : np.ndarray,
+                  ):
+-        self.trigger_array = trigger_array.astype(np.float)
++        self.trigger_array = trigger_array.astype(np.float64)
+ 
+     def __call__(self, img, target = None, image_serial_id = None):
+         return self.add_trigger(img)
+ 
+     def add_trigger(self, img):
+-        return np.clip(img.astype(np.float) + self.trigger_array, 0, 255).astype(np.uint8)
++        return np.clip(img.astype(np.float64) + self.trigger_array, 0, 255).astype(np.uint8)
+ 
+ import matplotlib.pyplot as plt
+ def test_Simple():
+diff --git a/utils/defense_utils/dbd/model/utils.py b/utils/defense_utils/dbd/model/utils.py
+index b994e04..e040d21 100755
+--- a/utils/defense_utils/dbd/model/utils.py
++++ b/utils/defense_utils/dbd/model/utils.py
+@@ -160,7 +160,7 @@ def load_state(
+         # else:
+         #     ckpt_path = os.path.join(ckpt_dir, resume)
+         ckpt_path = ckpt_dir
+-        ckpt = torch.load(ckpt_path, map_location=device)
++        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+         # logger.info("Load training state from the checkpoint {}:".format(ckpt_path))
+         # logger.info("Epoch: {}, result: {}".format(ckpt["epoch"], ckpt["result"]))
+         if "parallel" in str(type(model)):
+diff --git a/utils/defense_utils/dbr/models/resnet_cifar10.py b/utils/defense_utils/dbr/models/resnet_cifar10.py
+index f922506..c2c9dbd 100644
+--- a/utils/defense_utils/dbr/models/resnet_cifar10.py
++++ b/utils/defense_utils/dbr/models/resnet_cifar10.py
+@@ -267,7 +267,7 @@ def _resnet(arch, block, layers, pretrained, progress, device, **kwargs):
+         script_dir = os.path.dirname(__file__)
+         state_dict = torch.load(
+             script_dir + "/state_dicts/" + arch + ".pt", map_location=device
+-        )
++        , weights_only=False)
+         model.load_state_dict(state_dict)
+     return model
+ 
+diff --git a/utils/defense_utils/dst/models/resnet_cifar10.py b/utils/defense_utils/dst/models/resnet_cifar10.py
+index f922506..c2c9dbd 100644
+--- a/utils/defense_utils/dst/models/resnet_cifar10.py
++++ b/utils/defense_utils/dst/models/resnet_cifar10.py
+@@ -267,7 +267,7 @@ def _resnet(arch, block, layers, pretrained, progress, device, **kwargs):
+         script_dir = os.path.dirname(__file__)
+         state_dict = torch.load(
+             script_dir + "/state_dicts/" + arch + ".pt", map_location=device
+-        )
++        , weights_only=False)
+         model.load_state_dict(state_dict)
+     return model
+ 
+diff --git a/utils/defense_utils/npd/evaluation.py b/utils/defense_utils/npd/evaluation.py
+index fe8c690..97371d8 100644
+--- a/utils/defense_utils/npd/evaluation.py
++++ b/utils/defense_utils/npd/evaluation.py
+@@ -97,7 +97,7 @@ def main():
+     # !!! Important to set eval mode !!!
+     model_visual.eval()
+ 
+-    defense_dict = torch.load(visual_save_path + f"/plug_layer.pt")
++    defense_dict = torch.load(visual_save_path + f"/plug_layer.pt", weights_only=False)
+     module_name = defense_dict["target_layer"]
+     print(module_name)
+     plug_layer_dict = defense_dict["plug_model"]
+diff --git a/utils/quick_learning_utils/quick_learning_trainer.py b/utils/quick_learning_utils/quick_learning_trainer.py
+index 0113923..8f3f62d 100644
+--- a/utils/quick_learning_utils/quick_learning_trainer.py
++++ b/utils/quick_learning_utils/quick_learning_trainer.py
+@@ -368,7 +368,7 @@ class ModelTrainerCLS():
+ 
+         load_dict = torch.load(
+             path, map_location=device
+-        )
++        , weights_only=False)
+ 
+         logging.info(
+             f"loading... keys:{load_dict.keys()}, only_load_model:{only_load_model}")
+diff --git a/utils/save_load_attack.py b/utils/save_load_attack.py
+index bbed699..0576f76 100755
+--- a/utils/save_load_attack.py
++++ b/utils/save_load_attack.py
+@@ -195,7 +195,7 @@ def load_attack_result(
+     save_path MUST have 'record' in its abspath, and data_path in attack result MUST have 'data' in its path!!!
+     save_path : the path of "attack_result.pt"
+     '''
+-    load_file = torch.load(save_path)
++    load_file = torch.load(save_path, weights_only=False)
+ 
+     if all(key in load_file for key in ['model_name',
+         'num_classes',
+diff --git a/utils/trainer_cls.py b/utils/trainer_cls.py
+index a965081..982b59f 100755
+--- a/utils/trainer_cls.py
++++ b/utils/trainer_cls.py
+@@ -200,7 +200,7 @@ class ModelTrainerCLS():
+ 
+         load_dict = torch.load(
+             path, map_location=device
+-        )
++        , weights_only=False)
+ 
+         logging.info(f"loading... keys:{load_dict.keys()}, only_load_model:{only_load_model}")
+ 
+@@ -751,8 +751,8 @@ def general_plot_for_epoch(
+         ('loosely dashdotdotted', (0, (3, 10, 1, 10, 1, 10))),
+         ('densely dashdotdotted', (0, (3, 1, 1, 1, 1, 1)))]
+ 
+-    all_min = np.infty
+-    all_max = -np.infty
++    all_min = np.inf
++    all_max = -np.inf
+     for idx, (label, value_list) in enumerate(labelToListDict.items()):
+         linestyle = linestyle_tuple[
+             idx % len(linestyle_tuple)
+@@ -1380,7 +1380,7 @@ class ModelTrainerCLS_v2():
+     #
+     #     load_dict = torch.load(
+     #         path, map_location=device
+-    #     )
++    #     , weights_only=False)
+     #
+     #     logging.info(f"loading... keys:{load_dict.keys()}, only_load_model:{only_load_model}")
+     #

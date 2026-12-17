@@ -1,0 +1,20 @@
+# Tested with Python 3.12 + CUDA 12.1
+torch==2.4.0
+torchvision==0.19.0
+numpy>=2.0,<3
+pandas
+scipy
+scikit-learn
+scikit-image
+opencv-python
+matplotlib
+seaborn
+tensorboard
+tqdm
+pyyaml
+kornia==0.8.3
+pytorch_wavelets
+PyWavelets
+timm
+thop
+tabulate

@@ -1,0 +1,125 @@
+# Residual-Gated Pruning and Fine-Tuning for Backdoor Defense
+
+Official code and results for the paper:
+
+> **Residual-Gated Pruning and Fine-Tuning for Backdoor Defense**
+
+This repository contains (i) the composite defense **D = A + b′ + c′** implemented on top of
+[BackdoorBench](https://github.com/SCLBD/backdoorbench), (ii) the configuration scripts used for all
+experiments, and (iii) the result tables reported in the paper.
+
+## Method at a glance
+
+| Component | Name | Role |
+|---|---|---|
+| A | Adversarial Neuron Pruning (ANP) | base defense: removes shared backdoor neurons |
+| b′ | Post-Pruning Fine-Tuning (PPFT) | repairs accuracy damage and residual backdoor after pruning |
+| c′ | Residual Backdoor Gate (RBG) | applies b′ only when `r_ANP = ASR_{D_p}(M_A) > τ` |
+
+The gate reuses a quantity ANP already computes (the ASR of its pruned output on the poisoned
+validation set), so **no extra prior or attacker information is required**. We use τ = 10%.
+
+## Key results
+
+Post-defense ASR (%) on CIFAR-10 with PreAct-ResNet18; lower is better.
+
+| Attack | Baseline | ABL | FT | ANP (A) | NC | SAU | **D (ours)** |
+|---|---|---|---|---|---|---|---|
+| BadNets | 94.52 | 20.87 | 1.71 | 0.04 | 1.18 | 0.98 | **0.04** |
+| Blended | 99.58 | 6.04 | 95.34 | 5.79 | 99.58 | 3.14 | **5.79** |
+| SIG | 97.92 | 0.00 | 2.97 | 0.12 | 97.92 | 2.00 | **0.12** |
+| WaNet | 90.58 | 1.31 | 5.59 | 0.22 | 0.40 | 0.97 | **0.22** |
+| Input-aware | 94.07 | 92.49 | 45.56 | 0.79 | 96.08 | 0.43 | **0.79** |
+| BPP | 99.91 | 99.99 | 2.34 | 0.46 | 1.40 | 1.70 | **0.46** |
+| FTrojan | 100.00 | 0.34 | 100.00 | 0.01 | 0.91 | 2.09 | **0.01** |
+| LIRA | 70.06 | — | 0.28 | 96.80 | 0.62 | 2.56 | **0.28** |
+| **Average** | — | 31.58 | 31.72 | 13.03 | 37.26 | 1.73 | **0.96** |
+
+Gate decisions (10 attack–model combinations, τ = 10%): only LIRA (96.80%) and MobileNetV3 (27.56%)
+exceed τ; 10/10 decisions are correct.
+
+Cross-architecture (BadNets): PreAct-ResNet18 94.52 → 0.04, ResNet34/50 and plain VGG19 are not
+supported by ANP, VGG19_bn 96.26 → 0.08, MobileNetV3 94.40 → 3.90.
+
+## Repository layout
+
+```
+├── setup/
+│   ├── backdoorbench_patch.diff   # patch for BackdoorBench (torch>=2.6 / numpy 2.x compatibility)
+│   ├── pip_freeze.txt             # tested environment
+│   ├── SETUP_NOTES.md             # environment notes
+│   └── make_configs.sh            # exact sed commands used to generate all YAML configs
+├── code/
+│   ├── combo.py                   # composite defense D (ANP → gate → PPFT)
+│   ├── export_tables.py           # rebuild result CSVs from raw run directories
+│   └── make_figures.py            # regenerate all figures (English labels)
+├── results/                       # result tables reported in the paper
+├── figures/                       # figures (300 DPI)
+└── docs/
+    ├── DATA_SOURCES.md            # datasets, code sources, and provenance of every number
+    └── REPRODUCE.md               # step-by-step reproduction
+```
+
+## Quick start
+
+```bash
+# 1. clone BackdoorBench and apply our compatibility patch
+git clone https://github.com/SCLBD/backdoorbench.git
+cd backdoorbench && git checkout f02e353
+git apply ../setup/backdoorbench_patch.diff
+
+# 2. install dependencies
+pip install -r <(grep -v '^#' ../setup/pip_freeze.txt)   # or use your own env
+
+# 3. generate the YAML configs used in the paper
+bash ../setup/make_configs.sh
+
+# 4. copy the composite defense into BackdoorBench
+cp ../code/combo.py defense/
+
+# 5. run one attack, then the composite defense
+python attack/badnet.py --yaml_path config/attack/prototype/cifar10.yaml --save_folder_name badnet
+python defense/anp.py  --result_file badnet --yaml_path config/defense/anp/cifar10_mid.yaml --dataset cifar10
+python defense/combo.py --result_file badnet --yaml_path config/defense/ft/cifar10_mid.yaml \
+    --dataset cifar10 --init_model record/badnet/defense/anp/defense_result.pt
+```
+
+See `docs/REPRODUCE.md` for the full pipeline (8 attacks × 6 defenses, gate analysis, poisoning
+rate sweep, seeds, cross-architecture).
+
+## Data and code sources
+
+- Dataset: **CIFAR-10** (public, https://www.cs.toronto.edu/~kriz/cifar.html).
+- Attacks and baseline defenses: **[BackdoorBench](https://github.com/SCLBD/backdoorbench)**, commit `f02e353` (SCLBD).
+- Model architectures: PyTorch / torchvision implementations.
+- Everything in `results/` and `figures/` is produced by our own training and evaluation;
+  no numbers are copied from prior papers.
+
+See `docs/DATA_SOURCES.md` for the provenance of each table.
+
+## Ethics
+
+This work studies backdoor attacks and defenses for defensive purposes. All experiments use public
+benchmark data and locally trained models; no real system or user data is attacked. The attack
+implementations are taken from published literature (via BackdoorBench); we do not propose a new
+attack. Please use this code only in controlled, authorized environments.
+
+## License
+
+Our code (`code/`, `setup/`) is released under the MIT License (see `LICENSE`).
+BackdoorBench is used as an external dependency and remains under its own license.
+
+## Citation
+
+```bibtex
+@article{residualgate2026,
+  title   = {Residual-Gated Pruning and Fine-Tuning for Backdoor Defense},
+  author  = {Author, First and Author, Second},
+  journal = {Under review},
+  year    = {2026}
+}
+```
+
+## Contact
+
+Please open an issue for questions about reproduction.

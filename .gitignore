@@ -1,0 +1,26 @@
+# Large files and run artifacts
+data/
+record/
+*.pt
+*.pth
+*.tar.gz
+*.tgz
+*.zip
+*.csv.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# LaTeX build artifacts (paper repo is separate)
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
