@@ -1,11 +1,12 @@
-﻿主矩阵：8 种后门攻击 × 4 种经典防御（CIFAR-10 / PreAct-ResNet18）,Unnamed: 1,Unnamed: 2,Unnamed: 3,Unnamed: 4,Unnamed: 5,Unnamed: 6,Unnamed: 7
-,,,,,,,
-攻击,基线 ASR,ABL 后 ASR,FT 后 ASR,ANP 后 ASR,NC 后 ASR,最优防御,最优 ASR
-BadNets,0.9452,0.2087,0.0171,0.0004,0.0118,ANP,0.0004
-Blended,0.9958,0.0604,0.9534,0.0579,0.9958,ANP,0.0579
-SIG,0.9792,0,0.0297,0.0012,0.9792,ABL,0
-WaNet,0.9058,0.0131,0.0559,0.0022,0.004,ANP,0.0022
-Input-aware,0.9407,0.9249,0.4556,0.0079,0.9608,ANP,0.0079
-BPP,0.9991,0.9999,0.0234,0.0046,0.014,ANP,0.0046
-FTrojan,1,0.0034,1,0.0001,0.0091,ANP,0.0001
-LIRA,0.7006,,0.0029,0.968,0.0062,FT,0.0029
+﻿attack,baseline_asr,abl_asr,ft_asr,anp_asr,anp_ba,nc_asr,D_asr,D_ba
+BadNets,94.52,20.87,1.71,0.04,83.6,1.18,0.04,83.6
+Blended,99.58,6.04,95.34,5.79,85.6,99.58,5.79,85.6
+SIG,97.92,0.0,2.97,0.12,82.1,97.92,0.12,82.1
+WaNet,90.58,1.31,5.59,0.22,85.1,0.4,0.22,85.1
+Input-aware,94.07,92.49,45.56,0.79,90.7,96.08,0.79,90.7
+BPP,99.91,99.99,2.34,0.46,83.9,1.4,0.46,83.9
+FTrojan,100.0,0.34,100.0,0.01,88.7,0.91,0.01,88.7
+LIRA,70.06,—,0.28,96.8,17.1,0.62,0.28,91.3
+Average,—,31.58,31.72,13.03,—,37.26,0.96,—,—
+
+"Post-defense ASR (%) of eight attacks on CIFAR-10 (PreAct-ResNet18, BadNets-style poisoning 10%). BA (%) is reported for ANP and D. LIRA row: D = PPFT(b') applied to ANP output."

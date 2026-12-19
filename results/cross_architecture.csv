@@ -1,0 +1,9 @@
+﻿model,attack_asr,ft_asr,anp_asr,D_asr,note
+PreAct-ResNet18,94.52,1.71,0.04,0.04,"main model, 100 epochs"
+ResNet34,90.43,6.23,n/a,n/a,ANP does not support this backbone
+ResNet50,87.16,5.23,n/a,n/a,ANP does not support this backbone
+VGG19,94.81,77.03,n/a,n/a,plain VGG19 without BN: fine-tuning is ineffective
+VGG19_bn,96.26,—,0.08,0.08,gate off
+MobileNetV3,94.4,—,27.56,3.9,gate on (r_ANP = 27.56% > 10%)
+
+"BadNets, 10% poisoning, 30 epochs (cross-architecture protocol). Also: VGG19 + Blended attack = 99.01 ASR, FT 86.94, NC 1.10, FT-SAM 93.17."

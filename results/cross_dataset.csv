@@ -1,4 +1,6 @@
-﻿dataset,attack_ba,attack_asr,A_ba,A_asr,D_ba,D_asr
-CIFAR-10,91.56,94.52,83.6,0.04,83.6,0.04
-CIFAR-100,67.31,86.12,63.4,0.0,63.4,0.0
-GTSRB,97.11,94.87,94.2,0.53,94.2,0.53
+﻿dataset,attack_ba,attack_asr,A_ba,A_asr,D_ba,D_asr,ungated_A_plus_b_asr
+CIFAR-10,91.56,94.52,83.6,0.04,83.6,0.04,1.03
+CIFAR-100,67.31,86.12,63.4,0.0,63.4,0.0,0.18
+GTSRB,97.11,94.87,94.2,0.53,94.2,0.53,0.02
+
+"BadNets, 10% poisoning, 100 epochs, PreAct-ResNet18. On CIFAR-100 and GTSRB r_ANP <= tau, so the gate keeps the pruned model (D = A); the ungated variant is reported for comparison."

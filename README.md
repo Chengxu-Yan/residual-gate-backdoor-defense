@@ -49,6 +49,17 @@ supported by ANP, VGG19_bn 96.26 → 0.08, MobileNetV3 94.40 → 3.90.
 | CIFAR-100 | 86.12 | 0.00 | **0.00** |
 | GTSRB | 94.87 | 0.53 | **0.53** |
 
+## Results at a glance
+
+| Dataset | Attack ASR | ANP (A) | D (ours) |
+|---|---|---|---|
+| CIFAR-10 | 94.52 | 0.04 | **0.04** |
+| CIFAR-100 | 86.12 | 0.00 | **0.00** |
+| GTSRB | 94.87 | 0.53 | **0.53** |
+
+Averaged over eight attacks on CIFAR-10: ANP 13.03 -> gated D **0.96** (ungated A+b' 3.70).
+Full tables: `results/` (see `results/README.md`). Gate rule: fine-tune iff `r_ANP > 10%`.
+
 ## Repository layout
 
 ```

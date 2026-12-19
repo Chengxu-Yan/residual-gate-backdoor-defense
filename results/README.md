@@ -1,11 +1,17 @@
 # Results
 
+All values come from our own runs (raw logs in `docs/DATA_SOURCES.md`).
+
 | File | Content |
 |---|---|
-| `main_matrix.csv` | 8 attacks × 4 classical defenses: post-defense ASR / BA |
-| `recent_defenses.csv` | SAU / FT-SAM results |
-| `method_comparison.csv` | A (ANP), A+b′ (ungated), D (gated) |
-| `poison_rate.csv` | BadNets under poisoning rates 0.1%–20% |
+| `main_matrix.csv` | Eight attacks x four classical defenses + proposed `D` (post-defense ASR, BA for ANP/D), CIFAR-10 |
+| `ablation_gate.csv` | A (ANP) vs ungated A+b' vs gated D, with residual estimate `r_ANP` and gate decision (tau = 10%) |
+| `cross_dataset.csv` | BadNets on CIFAR-10 / CIFAR-100 / GTSRB |
+| `cross_architecture.csv` | BadNets across five backbones |
+| `recent_defenses.csv` | SAU (NeurIPS 2023) and FT-SAM (ICCV 2023) comparison |
+| `poison_rate.csv` | BadNets over poisoning rates 0.1%-20% |
 
-All values come from our own runs (see `docs/DATA_SOURCES.md`). Raw run directories are not
-included because of their size; re-run the pipeline and use `code/export_tables.py` to rebuild.
+Notes:
+- Gate rule: fine-tuning runs iff `r_ANP > 10%`, where `r_ANP` is the ASR of the ANP output on the poisoned validation set.
+- DBD was not included (a single run exceeded 30 minutes on our hardware).
+- Raw run directories are not included because of size; re-run the pipeline and use `code/export_tables.py`.
