@@ -41,6 +41,14 @@ exceed τ; 10/10 decisions are correct.
 Cross-architecture (BadNets): PreAct-ResNet18 94.52 → 0.04, ResNet34/50 and plain VGG19 are not
 supported by ANP, VGG19_bn 96.26 → 0.08, MobileNetV3 94.40 → 3.90.
 
+## Cross-dataset results (BadNets, 10% poisoning)
+
+| Dataset | Attack ASR | A (ANP) ASR | D ASR |
+|---|---|---|---|
+| CIFAR-10 | 94.52 | 0.04 | **0.04** |
+| CIFAR-100 | 86.12 | 0.00 | **0.00** |
+| GTSRB | 94.87 | 0.53 | **0.53** |
+
 ## Repository layout
 
 ```
