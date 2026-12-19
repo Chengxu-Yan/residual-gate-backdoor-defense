@@ -4,7 +4,9 @@
 
 | Dataset | Type | Source | Used for |
 |---|---|---|---|
-| CIFAR-10 | public image classification benchmark | https://www.cs.toronto.edu/~kriz/cifar.html | all main experiments |
+| CIFAR-10 | public image classification benchmark | https://www.cs.toronto.edu/~kriz/cifar.html | main experiments |
+| CIFAR-100 | public image classification benchmark (100 classes) | HuggingFace `uoft-cs/cifar100` (re-built into `cifar-100-python` format) | cross-dataset validation |
+| GTSRB | public traffic-sign benchmark (43 classes) | HuggingFace `bazyl/GTSRB` (re-built into `Train/` + `GT-*.csv` layout) | cross-dataset validation |
 
 No private, user, or licensed data is used.
 
@@ -41,3 +43,18 @@ BackdoorBench implementations, not quoted.
 - Hardware: NVIDIA RTX 4090 (24 GB). A single attack takes 6–15 min; one defense 2–10 min.
 - Raw run directories (`record/**`) are not included (large `.pt` files); use
   `code/export_tables.py` to rebuild tables after re-running experiments.
+
+
+## 5. Cross-dataset data preparation
+
+The CIFAR-100 and GTSRB experiments use datasets rebuilt from HuggingFace parquet files
+(official mirrors were rate-limited from our network):
+
+- `code/prepare_datasets/convert_c100.py` builds `data/cifar100/cifar-100-python/{train,test,meta}`
+  from `uoft-cs/cifar100`.
+- `code/prepare_datasets/convert_gtsrb.py` builds `data/gtsrb/{Train,Test}` with
+  `GT-*.csv` annotation files from `bazyl/GTSRB`.
+- Torchvision's MD5 check must be bypassed for the rebuilt CIFAR-100; see
+  `setup/usercustomize_cifar.py` (drop it into site-packages as `usercustomize.py`).
+
+Results of the cross-dataset runs are in `results/cross_dataset.csv`.

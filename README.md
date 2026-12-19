@@ -95,6 +95,12 @@ python defense/combo.py --result_file badnet --yaml_path config/defense/ft/cifar
 See `docs/REPRODUCE.md` for the full pipeline (8 attacks × 6 defenses, gate analysis, poisoning
 rate sweep, seeds, cross-architecture).
 
+## Datasets
+
+CIFAR-10 (main experiments), CIFAR-100 and GTSRB (cross-dataset validation).
+The latter two are rebuilt from HuggingFace mirrors; see `docs/DATA_SOURCES.md` and
+`code/prepare_datasets/` for the conversion scripts.
+
 ## Data and code sources
 
 - Dataset: **CIFAR-10** (public, https://www.cs.toronto.edu/~kriz/cifar.html).
