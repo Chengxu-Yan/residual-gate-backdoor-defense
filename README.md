@@ -149,3 +149,17 @@ BackdoorBench is used as an external dependency and remains under its own licens
 
 Chengxu Yan, Beijing Institute of Graphic Communication (e-mail: 1718195923@qq.com).
 Please open an issue for questions about reproduction.
+
+## Stronger LIRA configuration (300 epochs)
+
+`results/lira300.csv` reports the official 300-epoch LIRA schedule (50 generator/model epochs
+followed by 250 model-only epochs), a stronger attack than the 20/100-epoch runs:
+
+| Stage | BA | ASR |
+|---|---|---|
+| Attack | 52.12 | 82.18 |
+| ANP | 16.04 | **96.36** |
+| D (ours) | **91.86** | **0.13** |
+
+ANP still fails and the residual gate still triggers repair, so the failure mode and the remedy
+are unchanged by attack strength.

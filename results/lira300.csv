@@ -1,0 +1,4 @@
+stage,setting,BA,ASR,note
+attack,LIRA official 300-epoch schedule,52.12,82.18,"50 generator/model epochs + 250 model-only epochs"
+ANP,LIRA 300-epoch,16.04,96.36,"pruning base, residual r_ANP = 96.36% > tau, gate triggers"
+D_ours,LIRA 300-epoch,91.86,0.13,"gated repair"

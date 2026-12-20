@@ -1,11 +1,9 @@
-﻿attack,SAU_neurips2023,FT-SAM_iccv2023,D_ours
-BadNets,0.98,—,0.04
+attack,SAU_neurips2023,FT-SAM_iccv2023,D_ours
+BadNets,0.98,1.76,0.04
 Blended,3.14,12.89,5.79
 SIG,2.0,0.41,0.12
-WaNet,0.97,—,0.22
-Input-aware,0.43,—,0.79
-BPP,1.7,—,0.46
-FTrojan,2.09,—,0.01
-LIRA,2.56,—,0.28
-
-SAU covers all eight attacks; FT-SAM as implemented covers only Blended and SIG in our pipeline. DBD was not included (single run exceeded 30 min on our hardware).
+WaNet,0.97,0.64,0.22
+Input-aware,0.43,2.58,0.79
+BPP,1.7,1.87,0.46
+FTrojan,2.09,18.78,0.01
+LIRA,2.56,5.48,0.28
