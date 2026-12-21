@@ -163,3 +163,13 @@ followed by 250 model-only epochs), a stronger attack than the 20/100-epoch runs
 
 ANP still fails and the residual gate still triggers repair, so the failure mode and the remedy
 are unchanged by attack strength.
+
+## Evaluation budgets and benign accuracy
+
+- ANP and PPFT use 20 epochs each; SAU and FT-SAM use the default BackdoorBench budgets
+  (100 training epochs, 5% clean-data ratio), so the recent defenses are not budget-limited.
+- `results/defense_ba.csv` reports post-defense benign accuracy (and ASR) for the defenses
+  and attacks where our run completed; entries not listed were not measured.
+- The main matrix is single-seed except for the BadNets seed check (Table 8 in the paper).
+- The LIRA reproduction does not recover the high-accuracy regime of the original attack;
+  the LIRA row is used as a failure case for the gate, not as a tuned attack baseline.
