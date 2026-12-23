@@ -60,6 +60,31 @@ supported by ANP, VGG19_bn 96.26 → 0.08, MobileNetV3 94.40 → 3.90.
 Averaged over eight attacks on CIFAR-10: ANP 13.03 -> gated D **0.96** (ungated A+b' 3.70).
 Full tables: `results/` (see `results/README.md`). Gate rule: fine-tune iff `r_ANP > 10%`.
 
+
+## Multi-seed results
+
+Attack ASR and post-ANP ASR over seeds (CIFAR-10, 10% poisoning, PreAct-ResNet18). In every run the
+residual estimate stays below tau = 10%, so the gate closes and the proposed method coincides with ANP.
+
+| Attack | Seeds | Attack ASR (%) | ANP ASR (%) | ANP BA (%) |
+|---|---|---|---|---|
+| BadNets | 0,1,2 | 94.93 +/- 0.41 | 0.02 +/- 0.02 | 85.14 +/- 1.88 |
+| Blended | 0,1,2 | 99.79 +/- 0.18 | 4.09 +/- 1.49 | 86.21 +/- 1.57 |
+| FTrojan | 0,1 | 100.00 +/- 0.00 | 0.12 +/- 0.11 | 88.18 +/- 0.52 |
+
+Raw values: `results/seeds.csv`.
+
+## Adaptive attempt: mismatched audit trigger (negative result)
+
+We trained a BadNets model with a bottom-right patch trigger B (attack ASR 95.33%, BA 91.43%) and ran the
+defense with an audit set built from a different trigger A (top-left). ANP pruned with the A audit set and
+the residual on A was 5.18% (below tau), so the gate closed and the pruned model (BA 87.24%) was returned.
+The B trigger also stopped working (ASR 4.06%): neuron importance learned from one patch trigger transferred
+to another patch position, so a simple audit-set mismatch did not evade the gate. A white-box search for a
+trigger pair that survives the gate remains future work.
+
+Raw values: `results/adaptive_attack.csv`.
+
 ## Repository layout
 
 ```

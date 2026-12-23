@@ -1,0 +1,2 @@
+setting,ba,asr_audit_trigger_A,asr_test_trigger_B,gate,residual_note
+badnet_A_audit_B_test,87.24,5.18,4.06,off,"residual on A = 5.18% < tau; gate closed; B also removed"

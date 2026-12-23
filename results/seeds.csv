@@ -1,0 +1,9 @@
+attack,seed,attack_asr,attack_ba,anp_asr,anp_ba,gate,source
+badnet,0,94.52,91.56,0.040,83.60,off,main_matrix
+badnet,1,95.33,91.43,0.033,87.24,off,rerun_2026-12-23
+badnet,2,94.94,91.53,0.000,84.58,off,rerun_2026-12-23
+blended,0,99.58,,5.790,85.60,off,main_matrix
+blended,1,99.92,93.58,3.478,85.03,off,rerun_2026-12-23
+blended,2,99.87,93.36,3.011,88.00,off,rerun_2026-12-23
+ftrojann,0,100.00,,0.010,88.70,off,main_matrix
+ftrojann,1,100.00,93.85,0.222,87.66,off,rerun_2026-12-23
