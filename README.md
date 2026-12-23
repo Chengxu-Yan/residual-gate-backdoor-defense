@@ -61,7 +61,7 @@ Averaged over eight attacks on CIFAR-10: ANP 13.03 -> gated D **0.96** (ungated 
 Full tables: `results/` (see `results/README.md`). Gate rule: fine-tune iff `r_ANP > 10%`.
 
 
-## Multi-seed results
+## Multi-seed results / 多随机种子结果
 
 Attack ASR and post-ANP ASR over seeds (CIFAR-10, 10% poisoning, PreAct-ResNet18). In every run the
 residual estimate stays below tau = 10%, so the gate closes and the proposed method coincides with ANP.
@@ -72,9 +72,11 @@ residual estimate stays below tau = 10%, so the gate closes and the proposed met
 | Blended | 0,1,2 | 99.79 +/- 0.18 | 4.09 +/- 1.49 | 86.21 +/- 1.57 |
 | FTrojan | 0,1 | 100.00 +/- 0.00 | 0.12 +/- 0.11 | 88.18 +/- 0.52 |
 
-Raw values: `results/seeds.csv`.
+Raw values / 原始数据：`results/seeds.csv`.
 
-## Adaptive attempt: mismatched audit trigger (negative result)
+**中文说明**：在 CIFAR-10、10% 毒化率、PreAct-ResNet18 下，对 BadNets 与 Blended 各跑 3 个随机种子、FTrojan 跑 2 个种子。每次运行的残余估计 $r_{ANP}$ 都低于门控阈值 $\tau=10\%$，因此门控关闭、方法退化为 ANP，与论文表 8 一致。三种子间攻击 ASR 波动小于 0.5 个百分点，ANP 后 ASR 波动小于 2.2 个百分点，说明门控决策稳定；波动主要来自基座防御的残余，而不是决策本身。
+
+## Adaptive attempt: mismatched audit trigger / 自适应攻击尝试：审计集触发器错配（负结果）
 
 We trained a BadNets model with a bottom-right patch trigger B (attack ASR 95.33%, BA 91.43%) and ran the
 defense with an audit set built from a different trigger A (top-left). ANP pruned with the A audit set and
@@ -83,7 +85,9 @@ The B trigger also stopped working (ASR 4.06%): neuron importance learned from o
 to another patch position, so a simple audit-set mismatch did not evade the gate. A white-box search for a
 trigger pair that survives the gate remains future work.
 
-Raw values: `results/adaptive_attack.csv`.
+Raw values / 原始数据：`results/adaptive_attack.csv`.
+
+**中文说明**：攻击者用右下角触发器 B 训练 BadNets 后门（攻击 ASR 95.33%、BA 91.43%），防御方审计到的样本却带左上角触发器 A。ANP 按 A 剪枝后，A 上残余 ASR 为 5.18%（低于 $\tau=10\%$），门控关闭并原样返回剪枝模型（BA 87.24%）。结果是 B 触发器也失效（ASR_B = 4.06%）：从一个 patch 触发器学到的神经元重要度可以迁移到另一个 patch 位置，因此“审计集换触发器”这种简单规避没有绕过门控。白盒搜索能同时存活于剪枝与门控的触发器对，仍留作未来工作。
 
 ## Repository layout
 
