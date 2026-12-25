@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-# Build the composite defense `combo.py` from BackdoorBench's fine-tuning defense.
+﻿#!/usr/bin/env bash
+# Build the gated repair defense `combo.py` from BackdoorBench's fine-tuning defense.
 # Run INSIDE the BackdoorBench repository root (after cloning and patching).
 #
 # What this does (3 changes):

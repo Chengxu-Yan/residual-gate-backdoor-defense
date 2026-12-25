@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-# Run the composite defense on CIFAR-100 and GTSRB (used for the cross-dataset table).
+﻿#!/usr/bin/env bash
+# Run the gated repair defense on CIFAR-100 and GTSRB (used for the cross-dataset table).
 # Assumes BackdoorBench is at ./backdoorbench and datasets are prepared as documented.
 set -e
 cd "$(dirname "$0")/../.."   # -> BackdoorBench root

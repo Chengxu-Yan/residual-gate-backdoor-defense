@@ -1,4 +1,4 @@
-# Failure Conditions of Backdoor Defenses: A Map and a Gated Repair Defense
+﻿# Failure Conditions of Backdoor Defenses: A Map and a Gated Repair Defense
 
 Official code, configurations, figures, and result tables for the paper:
 
@@ -36,12 +36,12 @@ threshold range.
 |---|---|---|
 | 1 | **Adversarial Neuron Pruning (ANP)** | prunes neurons that are sensitive to adversarial weight perturbation |
 | 2 | **Residual Backdoor Gate (RBG)** | estimates `r_ANP = ASR_{D_p}(M_A)` on a small audited set and decides whether to repair |
-| 3 | **Post-Pruning Fine-Tuning (PPFT)** | 20-epoch clean fine-tuning, executed only when `r_ANP > τ` |
+| 3 | **Post-Pruning Fine-Tuning (PPFT)** | 20-epoch clean fine-tuning, executed only when `r_ANP > 蟿` |
 
 **Repair-admission principle.** Run the repair step only when the residual backdoor risk exceeds the
 risk that repair itself introduces; otherwise return the pruned model. The gate reuses a quantity
 ANP already computes, so it needs no extra training and no knowledge of the attack type. We use
-`τ = 10%`; any `τ` between 10% and 27% gives the same decisions on our matrix.
+`蟿 = 10%`; any `蟿` between 10% and 27% gives the same decisions on our matrix.
 
 ![Framework](figures/fig3_1_framework.png)
 
@@ -60,7 +60,7 @@ ANP already computes, so it needs no extra training and no knowledge of the atta
 | Input-aware | 94.07 | 92.49 | 45.56 | 0.79 | 96.08 | 0.43 | 2.58 | **0.79** |
 | BPP | 99.91 | 99.99 | 2.34 | 0.46 | 1.40 | 1.70 | 1.87 | **0.46** |
 | FTrojan | 100.00 | 0.34 | 100.00 | 0.01 | 0.91 | 2.09 | 18.78 | **0.01** |
-| LIRA | 70.06 | — | 0.28 | 96.80 | 0.62 | 2.56 | 5.48 | **0.28** |
+| LIRA | 70.06 | 鈥?| 0.28 | 96.80 | 0.62 | 2.56 | 5.48 | **0.28** |
 | **Average** | 93.33 | 31.58 | 31.72 | 13.03 | 37.26 | 1.73 | 5.55 | **0.96** |
 
 SAU remains better on Blended and Input-aware; the average advantage of the gated defense is driven
@@ -97,25 +97,25 @@ The average improvement is driven by LIRA; this is reported explicitly in the pa
 
 ### Gate sensitivity
 
-`τ ∈ [10%, 27%]` gives identical decisions. The lower edge is the observed maximum non-triggered
-residual (5.79%, Blended), which varies with the seed; `τ = 10%` is therefore an operating point, not
+`蟿 鈭?[10%, 27%]` gives identical decisions. The lower edge is the observed maximum non-triggered
+residual (5.79%, Blended), which varies with the seed; `蟿 = 10%` is therefore an operating point, not
 a universal constant. See `results/tau_sensitivity.csv` and `figures/fig_tau_sensitivity.png`.
 
 ### Multi-seed summary
 
 | Attack | Seeds | Attack ASR (%) | ANP ASR (%) | ANP BA (%) |
 |---|---|---|---|---|
-| BadNets | 0,1,2 | 94.93 ± 0.41 | 0.02 ± 0.02 | 85.14 ± 1.88 |
-| Blended | 0,1,2 | 99.79 ± 0.18 | 4.09 ± 1.49 | 86.21 ± 1.57 |
-| FTrojan | 0,1 | 100.00 ± 0.00 | 0.12 ± 0.11 | 88.18 ± 0.52 |
-| SIG | 0,2 | 97.75 ± 0.25 | 0.80 ± 0.96 | 80.22 ± 2.66 |
-| WaNet | 0,2 | 94.56 ± 5.63 | 0.63 ± 0.58 | 85.46 ± 0.51 |
+| BadNets | 0,1,2 | 94.93 卤 0.41 | 0.02 卤 0.02 | 85.14 卤 1.88 |
+| Blended | 0,1,2 | 99.79 卤 0.18 | 4.09 卤 1.49 | 86.21 卤 1.57 |
+| FTrojan | 0,1 | 100.00 卤 0.00 | 0.12 卤 0.11 | 88.18 卤 0.52 |
+| SIG | 0,2 | 97.75 卤 0.25 | 0.80 卤 0.96 | 80.22 卤 2.66 |
+| WaNet | 0,2 | 94.56 卤 5.63 | 0.63 卤 0.58 | 85.46 卤 0.51 |
 
 ### Adaptive attempt (negative result)
 
 BadNets trained with trigger B (bottom-right patch, ASR 95.33%, BA 91.43%) and audited with a
 different trigger A (top-left): ANP pruned with the A audit set, the residual on A was 5.18% (below
-`τ`), the gate closed, and the pruned model was returned (BA 87.24%). Trigger B also stopped working
+`蟿`), the gate closed, and the pruned model was returned (BA 87.24%). Trigger B also stopped working
 (ASR 4.06%). A white-box search for a trigger pair that survives the gate is future work.
 
 ---
@@ -124,7 +124,7 @@ different trigger A (top-left): ANP pruned with the A audit set, the residual on
 
 ```
 setup/        BackdoorBench patch, environment notes, generated configs
-code/         composite defense, table export, figure generation
+code/         gated repair defense, table export, figure generation
 results/      every result table (CSV) + index
 figures/      paper figures (black-and-white, 600 dpi)
 docs/         data sources and step-by-step reproduction
@@ -175,9 +175,6 @@ MIT License. See `LICENSE`.
 
 ---
 
-## 中文说明
+## 涓枃璇存槑
 
-- 方法：ANP 剪枝 → 在小型审计集上估计残余攻击成功率 `r_ANP` → 仅当 `r_ANP > τ` 时执行 20 轮干净微调。
-- 核心结论：无条件修复会把已剪除的后门“修回来”（FTrojan 从 0.01% 升到 10.87%）；门控后保持 0.01%。
-- 诚实说明：LIRA 是压力测试案例，平均提升主要由它驱动；SAU 在 Blended/Input-aware 上更好；白盒自适应攻击未做，仅报告一次审计触发器错配的负结果。
-- 数据与结果：`results/` 下全部 CSV 可直接复现论文表格；图在 `figures/`。
+- 鏂规硶锛欰NP 鍓灊 鈫?鍦ㄥ皬鍨嬪璁￠泦涓婁及璁℃畫浣欐敾鍑绘垚鍔熺巼 `r_ANP` 鈫?浠呭綋 `r_ANP > 蟿` 鏃舵墽琛?20 杞共鍑€寰皟銆?- 鏍稿績缁撹锛氭棤鏉′欢淇浼氭妸宸插壀闄ょ殑鍚庨棬鈥滀慨鍥炴潵鈥濓紙FTrojan 浠?0.01% 鍗囧埌 10.87%锛夛紱闂ㄦ帶鍚庝繚鎸?0.01%銆?- 璇氬疄璇存槑锛歀IRA 鏄帇鍔涙祴璇曟渚嬶紝骞冲潎鎻愬崌涓昏鐢卞畠椹卞姩锛汼AU 鍦?Blended/Input-aware 涓婃洿濂斤紱鐧界洅鑷€傚簲鏀诲嚮鏈仛锛屼粎鎶ュ憡涓€娆″璁¤Е鍙戝櫒閿欓厤鐨勮礋缁撴灉銆?- 鏁版嵁涓庣粨鏋滐細`results/` 涓嬪叏閮?CSV 鍙洿鎺ュ鐜拌鏂囪〃鏍硷紱鍥惧湪 `figures/`銆?
