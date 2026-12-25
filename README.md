@@ -95,6 +95,22 @@ keeps the pruned model; we report it rather than hide it.
 SAU repair helps Blended but hurts FTrojan and LIRA, so fine-tuning is kept as the repair stage.
 The average improvement is driven by LIRA; this is reported explicitly in the paper.
 
+### Comparison with a 2025 repair baseline (ULRL, TIFS 2025)
+
+ULRL is the closest recent repair method: it uses 1% clean data and no audited poisoned set. We re-run
+it on four attacks with its official code.
+
+| Attack | Attack ASR | Attack BA | ULRL ASR | ULRL BA | Ours ASR | Ours BA |
+|---|---|---|---|---|---|---|
+| BadNets | 94.57 | 91.74 | 1.63 | 88.42 | **0.04** | 83.60 |
+| Blended | 99.71 | 93.36 | **0.38** | 91.10 | 5.79 | 85.60 |
+| FTrojan | 100.00 | 93.34 | 99.54 | 90.65 | **0.01** | 88.70 |
+| LIRA | 84.70 | 38.26 | **0.19** | 82.51 | 0.28 | 91.30 |
+
+ULRL is stronger on Blended and LIRA; the gated defense is stronger on BadNets and FTrojan, where
+ULRL fails on the frequency-domain trigger (99.54%). Neither method dominates: the gate needs a small
+audited poisoned set, while ULRL needs only clean data.
+
 ### Gate sensitivity
 
 `蟿 鈭?[10%, 27%]` gives identical decisions. The lower edge is the observed maximum non-triggered

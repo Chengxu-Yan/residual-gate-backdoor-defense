@@ -18,6 +18,7 @@ from the `record/` tree.
 | `poison_rate.csv` | BadNets over poisoning rates 0.1%–20% |
 | `seeds.csv` | Multi-seed study: BadNets/Blended (3 seeds), FTrojan/SIG/WaNet (2 seeds) |
 | `adaptive_attack.csv` | Audit-set mismatch attempt: BadNets trained with trigger B, audited with trigger A |
+| `ulrl.csv` | ULRL (TIFS 2025) re-run on four attacks (BadNets, Blended, FTrojan, LIRA) |
 | `tau_sensitivity.csv` | Average post-defense ASR as a function of the gate threshold τ |
 
 ## Notes

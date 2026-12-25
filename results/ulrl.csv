@@ -1,0 +1,5 @@
+attack,attack_asr,attack_ba,ulrl_asr,ulrl_ba,ours_asr,ours_ba
+BadNets,94.57,91.74,1.63,88.42,0.04,83.6
+Blended,99.71,93.36,0.38,91.1,5.79,85.6
+FTrojan,100.0,93.34,99.54,90.65,0.01,88.7
+LIRA,84.7,38.26,0.19,82.51,0.28,91.3
