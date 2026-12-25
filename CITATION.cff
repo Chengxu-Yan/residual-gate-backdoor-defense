@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper."
+title: "Failure Conditions of Backdoor Defenses: A Map and a Gated Repair Defense"
+type: software
+authors:
+  - family-names: Yan
+    given-names: Chengxu
+    affiliation: "School of Information Engineering, Beijing Institute of Graphic Communication, Beijing 102600, China"
+  - family-names: Liu
+    given-names: Junrui
+    affiliation: "School of Information Engineering, Beijing Institute of Graphic Communication, Beijing 102600, China"
+  - family-names: Gao
+    given-names: Bo
+    affiliation: "School of Information Engineering, Beijing Institute of Graphic Communication, Beijing 102600, China"
+  - family-names: Li
+    given-names: Zichen
+    affiliation: "School of Information Engineering, Beijing Institute of Graphic Communication, Beijing 102600, China"
+year: 2026
+repository-code: "https://github.com/Chengxu-Yan/residual-gate-backdoor-defense"
+license: MIT
+keywords:
+  - backdoor defense
+  - model repair
+  - adversarial neuron pruning
+  - deep neural networks
+  - security evaluation

@@ -1,204 +1,183 @@
-# Residual-Gated Pruning and Fine-Tuning for Backdoor Defense
+# Failure Conditions of Backdoor Defenses: A Map and a Gated Repair Defense
 
-Official code and results for the paper:
+Official code, configurations, figures, and result tables for the paper:
 
-> **Residual-Gated Pruning and Fine-Tuning for Backdoor Defense**
+> **Failure Conditions of Backdoor Defenses: A Map and a Gated Repair Defense**
+>
+> Chengxu Yan, Junrui Liu, Bo Gao, Zichen Li
+> School of Information Engineering, Beijing Institute of Graphic Communication
 
-This repository contains (i) the composite defense **D = A + b′ + c′** implemented on top of
-[BackdoorBench](https://github.com/SCLBD/backdoorbench), (ii) the configuration scripts used for all
-experiments, and (iii) the result tables reported in the paper.
+This repository contains (i) the **gated repair defense** implemented on top of
+[BackdoorBench](https://github.com/SCLBD/BackdoorBench), (ii) the scripts used for all experiments,
+and (iii) every result table and figure reported in the paper.
+
+---
+
+## Abstract
+
+Backdoor defenses are usually applied unconditionally: a model is pruned, fine-tuned, or distilled,
+and the result is assumed to be clean. We show that this assumption fails. Across eight attacks and
+six defenses on one aligned pipeline, every classical defense breaks on the trigger family that
+contradicts its assumption, and the failure region also depends on the model architecture. We turn
+this failure map into a gated repair defense: prune, estimate the residual attack success rate on a
+small audited set of poisoned samples, and run a short clean fine-tuning repair only when the
+residual is high. The key observation is that repair is only safe when the residual risk is
+measurable and high. Unconditional repair can revive a backdoor that pruning has already removed,
+and Fine-Pruning, the closest prior work, restores the backdoor on FTrojan while the gated defense
+does not. On seven of eight attacks the gate keeps the pruned model; the average reduction from
+13.03% to 0.96% is driven by LIRA, which we use as a stress case. The decision is stable over a wide
+threshold range.
+
+---
 
 ## Method at a glance
 
-| Component | Name | Role |
+| Stage | Component | Role |
 |---|---|---|
-| A | Adversarial Neuron Pruning (ANP) | base defense: removes shared backdoor neurons |
-| b′ | Post-Pruning Fine-Tuning (PPFT) | repairs accuracy damage and residual backdoor after pruning |
-| c′ | Residual Backdoor Gate (RBG) | applies b′ only when `r_ANP = ASR_{D_p}(M_A) > τ` |
+| 1 | **Adversarial Neuron Pruning (ANP)** | prunes neurons that are sensitive to adversarial weight perturbation |
+| 2 | **Residual Backdoor Gate (RBG)** | estimates `r_ANP = ASR_{D_p}(M_A)` on a small audited set and decides whether to repair |
+| 3 | **Post-Pruning Fine-Tuning (PPFT)** | 20-epoch clean fine-tuning, executed only when `r_ANP > τ` |
 
-The gate reuses a quantity ANP already computes (the ASR of its pruned output on the poisoned
-validation set), so **no extra prior or attacker information is required**. We use τ = 10%.
+**Repair-admission principle.** Run the repair step only when the residual backdoor risk exceeds the
+risk that repair itself introduces; otherwise return the pruned model. The gate reuses a quantity
+ANP already computes, so it needs no extra training and no knowledge of the attack type. We use
+`τ = 10%`; any `τ` between 10% and 27% gives the same decisions on our matrix.
 
-## Key results
+![Framework](figures/fig3_1_framework.png)
 
-Post-defense ASR (%) on CIFAR-10 with PreAct-ResNet18; lower is better.
+---
 
-| Attack | Baseline | ABL | FT | ANP (A) | NC | SAU | **D (ours)** |
-|---|---|---|---|---|---|---|---|
-| BadNets | 94.52 | 20.87 | 1.71 | 0.04 | 1.18 | 0.98 | **0.04** |
-| Blended | 99.58 | 6.04 | 95.34 | 5.79 | 99.58 | 3.14 | **5.79** |
-| SIG | 97.92 | 0.00 | 2.97 | 0.12 | 97.92 | 2.00 | **0.12** |
-| WaNet | 90.58 | 1.31 | 5.59 | 0.22 | 0.40 | 0.97 | **0.22** |
-| Input-aware | 94.07 | 92.49 | 45.56 | 0.79 | 96.08 | 0.43 | **0.79** |
-| BPP | 99.91 | 99.99 | 2.34 | 0.46 | 1.40 | 1.70 | **0.46** |
-| FTrojan | 100.00 | 0.34 | 100.00 | 0.01 | 0.91 | 2.09 | **0.01** |
-| LIRA | 70.06 | — | 0.28 | 96.80 | 0.62 | 2.56 | **0.28** |
-| **Average** | — | 31.58 | 31.72 | 13.03 | 37.26 | 1.73 | **0.96** |
+## Key results (CIFAR-10, PreAct-ResNet18, 10% poisoning)
 
-Gate decisions (10 attack–model combinations, τ = 10%): only LIRA (96.80%) and MobileNetV3 (27.56%)
-exceed τ; 10/10 decisions are correct.
+### Post-defense ASR (%), lower is better
 
-Cross-architecture (BadNets): PreAct-ResNet18 94.52 → 0.04, ResNet34/50 and plain VGG19 are not
-supported by ANP, VGG19_bn 96.26 → 0.08, MobileNetV3 94.40 → 3.90.
+| Attack | Baseline | ABL | FT | ANP | NC | SAU | FT-SAM | **Ours** |
+|---|---|---|---|---|---|---|---|---|
+| BadNets | 94.52 | 20.87 | 1.71 | 0.04 | 1.18 | 0.98 | 1.76 | **0.04** |
+| Blended | 99.58 | 6.04 | 95.34 | 5.79 | 99.58 | 3.14 | 12.89 | **5.79** |
+| SIG | 97.92 | 0.00 | 2.97 | 0.12 | 97.92 | 2.00 | 0.41 | **0.12** |
+| WaNet | 90.58 | 1.31 | 5.59 | 0.22 | 0.40 | 0.97 | 0.64 | **0.22** |
+| Input-aware | 94.07 | 92.49 | 45.56 | 0.79 | 96.08 | 0.43 | 2.58 | **0.79** |
+| BPP | 99.91 | 99.99 | 2.34 | 0.46 | 1.40 | 1.70 | 1.87 | **0.46** |
+| FTrojan | 100.00 | 0.34 | 100.00 | 0.01 | 0.91 | 2.09 | 18.78 | **0.01** |
+| LIRA | 70.06 | — | 0.28 | 96.80 | 0.62 | 2.56 | 5.48 | **0.28** |
+| **Average** | 93.33 | 31.58 | 31.72 | 13.03 | 37.26 | 1.73 | 5.55 | **0.96** |
 
-## Cross-dataset results (BadNets, 10% poisoning)
+SAU remains better on Blended and Input-aware; the average advantage of the gated defense is driven
+by LIRA, which is used as a stress case rather than a faithful baseline. All numbers are re-runs on
+one pipeline with aligned data splits and budgets.
 
-| Dataset | Attack ASR | A (ANP) ASR | D ASR |
+### Comparison with the closest repair baselines (all eight attacks)
+
+| Attack | FP ASR | FP BA | NAD ASR | NAD BA | Ours ASR | Ours BA |
+|---|---|---|---|---|---|---|
+| BadNets | 1.41 | 92.04 | 1.68 | 89.94 | **0.04** | 83.60 |
+| Blended | 17.38 | 92.26 | 50.18 | 92.01 | **5.79** | 85.60 |
+| SIG | 1.30 | 90.20 | 4.18 | 89.53 | **0.12** | 82.10 |
+| WaNet | 0.66 | 93.09 | 1.54 | 93.03 | **0.22** | 85.10 |
+| Input-aware | 13.21 | 93.01 | 98.59 | 93.18 | **0.79** | 90.70 |
+| BPP | 6.96 | 93.25 | 2.16 | 93.02 | **0.46** | 83.90 |
+| FTrojan | 100.00 | 92.64 | 55.90 | 91.73 | **0.01** | 88.70 |
+| LIRA | 0.49 | 84.61 | 1.90 | 82.48 | **0.28** | 91.30 |
+
+Fine-Pruning (unconditional prune + fine-tune) restores the backdoor on FTrojan (100%), while the
+gated defense keeps 0.01%. The price of the gate is lower benign accuracy on attacks where the gate
+keeps the pruned model; we report it rather than hide it.
+
+### Repair-stage comparison (route-1 ablation)
+
+| Attack | ANP | + Fine-tuning (ours) | + SAU repair |
 |---|---|---|---|
-| CIFAR-10 | 94.52 | 0.04 | **0.04** |
-| CIFAR-100 | 86.12 | 0.00 | **0.00** |
-| GTSRB | 94.87 | 0.53 | **0.53** |
+| Blended | 5.79 | 5.79 | **1.10** |
+| FTrojan | 0.01 | **0.01** | 10.80 |
+| LIRA | 96.80 | **0.28** | 8.48 |
 
-## Results at a glance
+SAU repair helps Blended but hurts FTrojan and LIRA, so fine-tuning is kept as the repair stage.
+The average improvement is driven by LIRA; this is reported explicitly in the paper.
 
-| Dataset | Attack ASR | ANP (A) | D (ours) |
-|---|---|---|---|
-| CIFAR-10 | 94.52 | 0.04 | **0.04** |
-| CIFAR-100 | 86.12 | 0.00 | **0.00** |
-| GTSRB | 94.87 | 0.53 | **0.53** |
+### Gate sensitivity
 
-Averaged over eight attacks on CIFAR-10: ANP 13.03 -> gated D **0.96** (ungated A+b' 3.70).
-Full tables: `results/` (see `results/README.md`). Gate rule: fine-tune iff `r_ANP > 10%`.
+`τ ∈ [10%, 27%]` gives identical decisions. The lower edge is the observed maximum non-triggered
+residual (5.79%, Blended), which varies with the seed; `τ = 10%` is therefore an operating point, not
+a universal constant. See `results/tau_sensitivity.csv` and `figures/fig_tau_sensitivity.png`.
 
-
-## Multi-seed results / 多随机种子结果
-
-Attack ASR and post-ANP ASR over seeds (CIFAR-10, 10% poisoning, PreAct-ResNet18). In every run the
-residual estimate stays below tau = 10%, so the gate closes and the proposed method coincides with ANP.
+### Multi-seed summary
 
 | Attack | Seeds | Attack ASR (%) | ANP ASR (%) | ANP BA (%) |
 |---|---|---|---|---|
-| BadNets | 0,1,2 | 94.93 +/- 0.41 | 0.02 +/- 0.02 | 85.14 +/- 1.88 |
-| Blended | 0,1,2 | 99.79 +/- 0.18 | 4.09 +/- 1.49 | 86.21 +/- 1.57 |
-| FTrojan | 0,1 | 100.00 +/- 0.00 | 0.12 +/- 0.11 | 88.18 +/- 0.52 |
+| BadNets | 0,1,2 | 94.93 ± 0.41 | 0.02 ± 0.02 | 85.14 ± 1.88 |
+| Blended | 0,1,2 | 99.79 ± 0.18 | 4.09 ± 1.49 | 86.21 ± 1.57 |
+| FTrojan | 0,1 | 100.00 ± 0.00 | 0.12 ± 0.11 | 88.18 ± 0.52 |
+| SIG | 0,2 | 97.75 ± 0.25 | 0.80 ± 0.96 | 80.22 ± 2.66 |
+| WaNet | 0,2 | 94.56 ± 5.63 | 0.63 ± 0.58 | 85.46 ± 0.51 |
 
-Raw values / 原始数据：`results/seeds.csv`.
+### Adaptive attempt (negative result)
 
-**中文说明**：在 CIFAR-10、10% 毒化率、PreAct-ResNet18 下，对 BadNets 与 Blended 各跑 3 个随机种子、FTrojan 跑 2 个种子。每次运行的残余估计 $r_{ANP}$ 都低于门控阈值 $\tau=10\%$，因此门控关闭、方法退化为 ANP，与论文表 8 一致。三种子间攻击 ASR 波动小于 0.5 个百分点，ANP 后 ASR 波动小于 2.2 个百分点，说明门控决策稳定；波动主要来自基座防御的残余，而不是决策本身。
+BadNets trained with trigger B (bottom-right patch, ASR 95.33%, BA 91.43%) and audited with a
+different trigger A (top-left): ANP pruned with the A audit set, the residual on A was 5.18% (below
+`τ`), the gate closed, and the pruned model was returned (BA 87.24%). Trigger B also stopped working
+(ASR 4.06%). A white-box search for a trigger pair that survives the gate is future work.
 
-## Adaptive attempt: mismatched audit trigger / 自适应攻击尝试：审计集触发器错配（负结果）
-
-We trained a BadNets model with a bottom-right patch trigger B (attack ASR 95.33%, BA 91.43%) and ran the
-defense with an audit set built from a different trigger A (top-left). ANP pruned with the A audit set and
-the residual on A was 5.18% (below tau), so the gate closed and the pruned model (BA 87.24%) was returned.
-The B trigger also stopped working (ASR 4.06%): neuron importance learned from one patch trigger transferred
-to another patch position, so a simple audit-set mismatch did not evade the gate. A white-box search for a
-trigger pair that survives the gate remains future work.
-
-Raw values / 原始数据：`results/adaptive_attack.csv`.
-
-**中文说明**：攻击者用右下角触发器 B 训练 BadNets 后门（攻击 ASR 95.33%、BA 91.43%），防御方审计到的样本却带左上角触发器 A。ANP 按 A 剪枝后，A 上残余 ASR 为 5.18%（低于 $\tau=10\%$），门控关闭并原样返回剪枝模型（BA 87.24%）。结果是 B 触发器也失效（ASR_B = 4.06%）：从一个 patch 触发器学到的神经元重要度可以迁移到另一个 patch 位置，因此“审计集换触发器”这种简单规避没有绕过门控。白盒搜索能同时存活于剪枝与门控的触发器对，仍留作未来工作。
+---
 
 ## Repository layout
 
 ```
-├── setup/
-│   ├── backdoorbench_patch.diff   # patch for BackdoorBench (torch>=2.6 / numpy 2.x compatibility)
-│   ├── pip_freeze.txt             # tested environment
-│   ├── SETUP_NOTES.md             # environment notes
-│   └── make_configs.sh            # exact sed commands used to generate all YAML configs
-├── code/
-│   ├── combo.py                   # composite defense D (ANP → gate → PPFT)
-│   ├── export_tables.py           # rebuild result CSVs from raw run directories
-│   └── make_figures.py            # regenerate all figures (English labels)
-├── results/                       # result tables reported in the paper
-├── figures/                       # figures (300 DPI)
-└── docs/
-    ├── DATA_SOURCES.md            # datasets, code sources, and provenance of every number
-    └── REPRODUCE.md               # step-by-step reproduction
+setup/        BackdoorBench patch, environment notes, generated configs
+code/         composite defense, table export, figure generation
+results/      every result table (CSV) + index
+figures/      paper figures (black-and-white, 600 dpi)
+docs/         data sources and step-by-step reproduction
 ```
 
 ## Quick start
 
 ```bash
-# 1. clone BackdoorBench and apply our compatibility patch
-git clone https://github.com/SCLBD/backdoorbench.git
-cd backdoorbench && git checkout f02e353
+# 1. BackdoorBench at commit f02e353
+git clone https://github.com/SCLBD/BackdoorBench.git
+cd BackdoorBench && git checkout f02e353
 git apply ../setup/backdoorbench_patch.diff
 
-# 2. install dependencies
-pip install -r <(grep -v '^#' ../setup/pip_freeze.txt)   # or use your own env
+# 2. environment
+pip install -r requirements.txt
 
-# 3. generate the YAML configs used in the paper
-bash ../setup/make_configs.sh
-
-# 4. copy the composite defense into BackdoorBench
-cp ../code/combo.py defense/
-
-# 5. run one attack, then the composite defense
-python attack/badnet.py --yaml_path config/attack/prototype/cifar10.yaml --save_folder_name badnet
-python defense/anp.py  --result_file badnet --yaml_path config/defense/anp/cifar10_mid.yaml --dataset cifar10
-python defense/combo.py --result_file badnet --yaml_path config/defense/ft/cifar10_mid.yaml \
-    --dataset cifar10 --init_model record/badnet/defense/anp/defense_result.pt
+# 3. run one attack, then the defense
+python attack/badnet.py --yaml_path config/attack/prototype/cifar10.yaml \
+  --patch_mask_path resource/badnet/trigger_image.png --save_folder_name badnet_base
+python defense/anp.py --result_file badnet_base \
+  --yaml_path config/defense/anp/cifar10.yaml --dataset cifar10
 ```
 
-See `docs/REPRODUCE.md` for the full pipeline (8 attacks × 6 defenses, gate analysis, poisoning
-rate sweep, seeds, cross-architecture).
+The gate and the repair stage are documented in `code/README.md` and `docs/REPRODUCE.md`.
 
-## Datasets
+## Data and code availability
 
-CIFAR-10 (main experiments), CIFAR-100 and GTSRB (cross-dataset validation).
-The latter two are rebuilt from HuggingFace mirrors; see `docs/DATA_SOURCES.md` and
-`code/prepare_datasets/` for the conversion scripts.
-
-## Data and code sources
-
-- Dataset: **CIFAR-10** (public, https://www.cs.toronto.edu/~kriz/cifar.html).
-- Attacks and baseline defenses: **[BackdoorBench](https://github.com/SCLBD/backdoorbench)**, commit `f02e353` (SCLBD).
-- Model architectures: PyTorch / torchvision implementations.
-- Everything in `results/` and `figures/` is produced by our own training and evaluation;
-  no numbers are copied from prior papers.
-
-See `docs/DATA_SOURCES.md` for the provenance of each table.
-
-## Ethics
-
-This work studies backdoor attacks and defenses for defensive purposes. All experiments use public
-benchmark data and locally trained models; no real system or user data is attacked. The attack
-implementations are taken from published literature (via BackdoorBench); we do not propose a new
-attack. Please use this code only in controlled, authorized environments.
-
-## License
-
-Our code (`code/`, `setup/`) is released under the MIT License (see `LICENSE`).
-BackdoorBench is used as an external dependency and remains under its own license.
+All experiments use public benchmarks (CIFAR-10, CIFAR-100, GTSRB). Result tables are in `results/`;
+raw run directories are not included because of size, but `code/export_tables.py` rebuilds every CSV
+from the `record/` tree.
 
 ## Citation
 
+If you use this code or these results, please cite the paper (see `CITATION.cff`):
+
 ```bibtex
-@article{yan2026residual,
-  title   = {Residual-Gated Pruning and Fine-Tuning for Backdoor Defense},
-  author  = {Yan, Chengxu},
-  journal = {Under review},
-  year    = {2026}
+@article{yan2026gatedrepair,
+  title   = {Failure Conditions of Backdoor Defenses: A Map and a Gated Repair Defense},
+  author  = {Yan, Chengxu and Liu, Junrui and Gao, Bo and Li, Zichen},
+  year    = {2026},
+  note    = {Manuscript}
 }
 ```
 
-## Contact
+## License
 
-Chengxu Yan, Beijing Institute of Graphic Communication (e-mail: 1718195923@qq.com).
-Please open an issue for questions about reproduction.
+MIT License. See `LICENSE`.
 
-## Stronger LIRA configuration (300 epochs)
+---
 
-`results/lira300.csv` reports the official 300-epoch LIRA schedule (50 generator/model epochs
-followed by 250 model-only epochs), a stronger attack than the 20/100-epoch runs:
+## 中文说明
 
-| Stage | BA | ASR |
-|---|---|---|
-| Attack | 52.12 | 82.18 |
-| ANP | 16.04 | **96.36** |
-| D (ours) | **91.86** | **0.13** |
-
-ANP still fails and the residual gate still triggers repair, so the failure mode and the remedy
-are unchanged by attack strength.
-
-## Evaluation budgets and benign accuracy
-
-- ANP and PPFT use 20 epochs each; SAU and FT-SAM use the default BackdoorBench budgets
-  (100 training epochs, 5% clean-data ratio), so the recent defenses are not budget-limited.
-- `results/defense_ba.csv` reports post-defense benign accuracy (and ASR) for the defenses
-  and attacks where our run completed; entries not listed were not measured.
-- The main matrix is single-seed except for the BadNets seed check (Table 8 in the paper).
-- The LIRA reproduction does not recover the high-accuracy regime of the original attack;
-  the LIRA row is used as a failure case for the gate, not as a tuned attack baseline.
+- 方法：ANP 剪枝 → 在小型审计集上估计残余攻击成功率 `r_ANP` → 仅当 `r_ANP > τ` 时执行 20 轮干净微调。
+- 核心结论：无条件修复会把已剪除的后门“修回来”（FTrojan 从 0.01% 升到 10.87%）；门控后保持 0.01%。
+- 诚实说明：LIRA 是压力测试案例，平均提升主要由它驱动；SAU 在 Blended/Input-aware 上更好；白盒自适应攻击未做，仅报告一次审计触发器错配的负结果。
+- 数据与结果：`results/` 下全部 CSV 可直接复现论文表格；图在 `figures/`。
