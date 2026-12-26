@@ -111,6 +111,24 @@ ULRL is stronger on Blended and LIRA; the gated defense is stronger on BadNets a
 ULRL fails on the frequency-domain trigger (99.54%). Neither method dominates: the gate needs a small
 audited poisoned set, while ULRL needs only clean data.
 
+### Why other 2024–2026 methods are not in the matrix
+
+The matrix is restricted to defenses that take one trained model and return a repaired model.
+
+| Method | Year / venue | Setting | Why not in the matrix |
+|---|---|---|---|
+| VIBE | ICCV 2025 | training-time sealing | requires retraining from scratch |
+| PSBD | CVPR 2025 | inference-time detection | returns a flag, not a repaired model |
+| DISTIL | ICCV 2025 | inference-time detection | returns a flag, not a repaired model |
+| Fed-LSAE | 2024 | federated learning | multiple clients, no single trained model |
+| WeiDetect | 2025 | federated learning | multiple clients, no single trained model |
+| SAB | 2026 | attack | not a defense |
+| DBD | 2022 | training-time decoupling | retraining from scratch |
+| Isolate Trigger | 2025 | detection + unlearning repair | detection stage not integrated |
+| Invertible pruning masks | 2025 | pruning-based repair | bi-level procedure not integrated |
+| TAC reconstruction | 2025 | latent-representation repair | implementation not integrated |
+| ULRL | TIFS 2025 | clean-data repair | re-run on four attacks |
+
 ### Gate sensitivity
 
 `蟿 鈭?[10%, 27%]` gives identical decisions. The lower edge is the observed maximum non-triggered
